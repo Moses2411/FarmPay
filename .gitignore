@@ -24,13 +24,11 @@ wheels/
 Pipfile.lock
 
 # Virtual environments
-.env
 .venv
 venv/
 ENV/
 
 # IDEs
-.vscode/
 .idea/
 *.swp
 *.swo
@@ -47,7 +45,6 @@ ENV/
 logs/
 
 # Environment variables
-.env.local
 
 # Node (if using any JS tooling)
 node_modules/
@@ -60,3 +57,4 @@ node_modules/
 .coverage
 htmlcov/
 .tox/
+config.bat
