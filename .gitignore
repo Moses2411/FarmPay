@@ -21,7 +21,6 @@ wheels/
 .installed.cfg
 *.egg
 Pipfile.lock
-.env
 .venv
 venv/
 ENV/
@@ -34,9 +33,10 @@ ENV/
 *.sqlite3
 *.log
 logs/
-.env.local
 *.pth
 .pytest_cache/
 .coverage
 htmlcov/
 .tox/
+config.bat
+node_modules
