@@ -13,6 +13,23 @@ load_dotenv()
 
 app = FastAPI(title="FarmPay API", version="1.0.0")
 
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://farmpay-gold.vercel.app",
+    "https://farmpay-production.up.railway.app"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 UPLOAD_DIR = "/var/data/uploads" if os.path.exists("/var/data") else "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
@@ -33,24 +50,6 @@ if is_production:
 else:
     model.Base.metadata.create_all(bind=engine)
 
-origins = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "https://farmpay-gold.vercel.app",
-    "https://farmpay-gold.vercel.app",
-    "https://farmpay-production.up.railway.app"
-]
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 app.include_router(auth.router)
 app.include_router(product.router)
 app.include_router(order.router)
@@ -63,6 +62,8 @@ app.include_router(review.router)
 
 @app.middleware("http")
 async def catch_exceptions_middleware(request: Request, call_next):
+    if request.method == "OPTIONS":
+        return await call_next(request)
     try:
         return await call_next(request)
     except Exception as e:
