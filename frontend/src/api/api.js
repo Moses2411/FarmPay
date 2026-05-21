@@ -7,7 +7,7 @@ const api = axios.create({
   },
 });
 
-const NO_REDIRECT_PATHS = ["/auth/login", "/auth/register"];
+const NO_REDIRECT_PATHS = ["/auth/login", "/auth/register", "/payments/verify"];
 
 api.interceptors.request.use(
   (config) => {
