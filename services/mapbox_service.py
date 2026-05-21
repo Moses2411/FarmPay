@@ -7,7 +7,7 @@ load_dotenv()
 MAPBOX_ACCESS_TOKEN = os.getenv("MAPBOX_ACCESS_TOKEN")
 BASE_URL = "https://api.mapbox.com/directions/v5/mapbox/driving"
 
-RATE_PER_KM = 1200  # Naira per kilometer
+RATE_PER_KM = 250  # Naira per kilometer
 
 
 def get_distance_km(origin: str, destination: str) -> float:
@@ -49,15 +49,11 @@ def _estimate_default(origin: str, destination: str) -> float:
 
 def calculate_delivery_fee(origin: str, destination: str) -> dict:
     """
-    Calculate delivery fee based on distance.
+    Calculate delivery fee: 250 Naira per kilometer.
     Returns distance in km and delivery fee in naira.
     """
     distance_km = get_distance_km(origin, destination)
-
-    if distance_km <= 2:
-        delivery_fee = 1000
-    else:
-        delivery_fee = int(distance_km * RATE_PER_KM)
+    delivery_fee = int(distance_km * RATE_PER_KM)
 
     return {
         "distance_km": distance_km,

@@ -24,8 +24,6 @@ from services.mapbox_service import calculate_delivery_fee, geocode_address
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
-DELIVERY_FEE_NAIRA = 2000  # Flat rate — replace with Mapbox calc when ready
-
 
 def _generate_otp() -> str:
     """Generate a 6-character hex OTP (uppercase)."""
@@ -89,7 +87,21 @@ def create_order(
         total_amount_naira += float(product.price) * item.quantity
         order_items.append({"product": product, "quantity": item.quantity})
 
-    final_amount_naira = total_amount_naira + DELIVERY_FEE_NAIRA
+    # Calculate delivery fee via Mapbox (250 Naira/km)
+    origin_coords = geocode_address(farmer_address)
+    dest_coords = geocode_address(request.delivery_address)
+
+    if origin_coords[0] and dest_coords[0]:
+        origin_str = f"{origin_coords[0]},{origin_coords[1]}"
+        dest_str = f"{dest_coords[0]},{dest_coords[1]}"
+        delivery_info = calculate_delivery_fee(origin_str, dest_str)
+        delivery_fee_naira = delivery_info["delivery_fee"]
+        logger.info(f"Delivery fee: {delivery_fee_naira} NGN for {delivery_info['distance_km']} km")
+    else:
+        delivery_fee_naira = 2500
+        logger.warning("Geocoding failed, using default delivery fee of 2500 NGN")
+
+    final_amount_naira = total_amount_naira + delivery_fee_naira
     final_amount_kobo = int(round(final_amount_naira * 100))
 
     # Generate OTP — return plaintext once, store hash
@@ -108,8 +120,8 @@ def create_order(
         delivery_status="pending",
         escrow_status="held",
         delivery_location=request.delivery_address,
-        delivery_fee=DELIVERY_FEE_NAIRA,
-        delivery_fee_kobo=DELIVERY_FEE_NAIRA * 100,
+        delivery_fee=delivery_fee_naira,
+        delivery_fee_kobo=delivery_fee_naira * 100,
     )
 
     db.add(order)
@@ -146,7 +158,7 @@ def create_order(
         "message": "Order created. Proceed to payment.",
         "order_id": str(order.id),
         "product_total": total_amount_naira,
-        "delivery_fee": DELIVERY_FEE_NAIRA,
+        "delivery_fee": delivery_fee_naira,
         "final_amount": final_amount_naira,
         # OTP shown once here — buyer must save it for delivery confirmation
         "otp": plain_otp,
