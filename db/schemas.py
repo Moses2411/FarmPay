@@ -178,6 +178,7 @@ class FarmerOrder(BaseModel):
     status: str
     payment_status: str
     delivery_status: str
+    escrow_status: str
     created_at: datetime
     items: List[FarmerOrderItem] = []
 

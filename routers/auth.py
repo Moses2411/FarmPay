@@ -233,7 +233,7 @@ def get_farmer_payouts(
             "id": str(order.id),
             "amount": float(order.total_amount),
             "type": "released",
-            "date": order.released_at.isoformat() if order.released_at else order.updated_at.isoformat(),
+            "date": order.confirmed_at.isoformat() if order.confirmed_at else order.created_at.isoformat(),
             "order_id": str(order.id),
             "status": "completed"
         })

@@ -46,6 +46,7 @@ def confirm_delivery(
     order.delivery_status = "confirmed"
     order.confirmed_at = datetime.utcnow()
     order.status = "completed"
+    order.escrow_status = "released"
 
     payment = db.query(Payment).filter(Payment.order_id == order.id).first()
 
@@ -71,6 +72,11 @@ def confirm_delivery(
                         )
                         payment.escrow_status = "released"
                         payment.released_at = datetime.utcnow()
+
+                        farmer_profile.total_sales = float(farmer_profile.total_sales or 0) + float(payment.amount)
+                        farmer_profile.escrow_balance = max(
+                            float(farmer_profile.escrow_balance or 0) - float(payment.amount), 0
+                        )
                     except Exception as e:
                         raise HTTPException(status_code=500, detail=f"Payout failed: {str(e)}")
 
