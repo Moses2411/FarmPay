@@ -39,7 +39,8 @@ origins = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "https://farmpay-gold.vercel.app",
-    "https://farmpay-gold.vercel.app/*"
+    "https://farmpay-gold.vercel.app/*",
+    "https://farmpay-production.up.railway.app"
 ]
 
 app.add_middleware(
