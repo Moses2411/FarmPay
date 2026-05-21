@@ -10,6 +10,7 @@ import {
 } from 'lucide-vue-next';
 
 const navItems = [
+  { name: 'Dashboard', route: '/admin', icon: LayoutDashboard },
   { name: 'Dispatch Riders', route: '/admin/dispatch-riders', icon: Truck },
   { name: 'Orders', route: '/admin/orders', icon: ShoppingBag },
   { name: 'Disputes', route: '/admin/disputes', icon: AlertCircle },

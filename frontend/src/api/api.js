@@ -4,8 +4,11 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
     Accept: "application/json",
+    "Content-Type": "application/json",
   },
 });
+
+const NO_REDIRECT_PATHS = ["/auth/login", "/auth/register"];
 
 api.interceptors.request.use(
   (config) => {
@@ -22,11 +25,16 @@ api.interceptors.response.use(
   (response) => response.data,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem("farmpay_token");
-      localStorage.removeItem("farmpay_user");
-      window.location.href = "/login";
+      const isAuthPath = NO_REDIRECT_PATHS.some(
+        (path) => error.config?.url?.includes(path)
+      );
+      if (!isAuthPath) {
+        localStorage.removeItem("farmpay_token");
+        localStorage.removeItem("farmpay_user");
+        window.location.href = "/login";
+      }
     }
-    return Promise.reject(error.response?.data || error.message);
+    return Promise.reject(error.response?.data || error);
   },
 );
 

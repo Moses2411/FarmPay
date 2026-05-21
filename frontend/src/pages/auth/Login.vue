@@ -99,7 +99,8 @@ const onLogin = handleSubmit(async (values) => {
     }
 
   } catch (err) {
-    loginError.value = err.detail || "Invalid email or password.";
+    console.error("Login error:", err);
+    loginError.value = err?.detail || err?.message || "Invalid email or password.";
   }
 });
 </script>

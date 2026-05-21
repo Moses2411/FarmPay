@@ -50,11 +50,17 @@ const routes = [
     component: FarmerDashboard,
     meta: { requiresAuth: true, role: "farmer" },
     children: [
-      { path: "", redirect: "/farmer" },
+      { path: "", name: "FarmerOverview", component: () => import("../pages/farmer/DashboardOverview.vue") },
       { path: "inventory", name: "FarmerInventory", component: () => import("../pages/farmer/Inventory.vue") },
       { path: "payouts", name: "FarmerPayouts", component: () => import("../pages/farmer/Payouts.vue") },
       { path: "history", name: "FarmerHistory", component: () => import("../pages/farmer/OrderHistory.vue") },
     ],
+  },
+  {
+    path: "/buyer",
+    name: "BuyerDashboard",
+    component: BuyerDashboard,
+    meta: { requiresAuth: true, role: "buyer" },
   },
   {
     path: "/rider",
