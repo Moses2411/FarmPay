@@ -34,24 +34,38 @@ const isAddModalOpen = ref(false);
 
 const fetchFarmerData = async () => {
   try {
-    const orders = await api.get('/orders/farmer-orders');
+    const [orders, products] = await Promise.all([
+      api.get('/orders/farmer-orders'),
+      api.get('/products/my-products'),
+    ]);
 
-    recentOrders.value = (orders.slice || orders).slice(0, 5).map(order => ({
+    const ordersArray = Array.isArray(orders) ? orders : [];
+    const productsArray = Array.isArray(products) ? products : [];
+
+    recentOrders.value = ordersArray.slice(0, 5).map(order => ({
       id: order.id || order.order_id,
       buyer: order.buyer_name,
       price: `₦${(order.total_amount || 0).toLocaleString()}`,
       status: order.status,
-      produce: order.items?.[0]?.product?.name || 'Farm Produce'
+      produce: order.items?.[0]?.product_name || order.items?.[0]?.product?.name || 'Farm Produce'
     }));
 
-    const totalRevenue = orders.reduce((sum, o) => sum + (o.total_amount || 0), 0);
+    const totalRevenue = ordersArray.reduce((sum, o) => sum + (o.total_amount || 0), 0);
     stats.value[0].value = `₦${totalRevenue.toLocaleString()}`;
 
-    const pendingCount = orders.filter(o => o.status === 'pending' || o.status === 'paid').length;
+    const activeListings = productsArray.filter(p => p.is_approved).length;
+    stats.value[1].value = activeListings.toString();
+
+    const pendingCount = ordersArray.filter(o => o.status === 'pending' || o.status === 'paid').length;
     stats.value[2].value = pendingCount.toString();
 
+    const totalOrders = ordersArray.length;
+    const completedOrders = ordersArray.filter(o => o.status === 'completed').length;
+    const trustRating = totalOrders === 0 ? 100 : Math.round((completedOrders / totalOrders) * 100);
+    stats.value[3].value = `${trustRating}%`;
+
   } catch (err) {
-    console.warn("Farmer data fetch failed.");
+    console.warn("Farmer data fetch failed:", err);
   }
 };
 
