@@ -132,7 +132,7 @@ def create_farmer_profile(
         raise HTTPException(400, "Profile already exists")
 
 
-    if len(request.bvn) != 11:
+    if request.bvn and len(request.bvn) != 11:
         raise HTTPException(400, "BVN must be exactly 11 digits")
 
     bank_code = get_bank_code(request.bank_name)

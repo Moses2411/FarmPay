@@ -50,8 +50,8 @@ class UserResponse(UserBase):
 class FarmerProfileBase(BaseModel):
     business_name: str
     location: str
-    nin: str = Field(..., min_length=11, max_length=11, description="11-digit NIN")
-    bvn: str = Field(..., min_length=11, max_length=11, description="11-digit BVN")
+    nin: str = Field(..., min_length=10, max_length=11, description="10 or 11-digit NIN")
+    bvn: Optional[str] = Field(None, min_length=11, max_length=11, description="11-digit BVN (optional)")
     bank_name: str
     account_number: str
 
