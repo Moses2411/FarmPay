@@ -5,6 +5,7 @@ import shutil
 import os
 import uuid
 from uuid import UUID
+from PIL import Image
 
 from db.database import get_db
 from db.model import Product, ProductImage, ScanResult, User, FarmerProfile
@@ -20,6 +21,22 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp", "gif"}
 MAX_FILE_SIZE = 5 * 1024 * 1024
+
+
+def _has_camera_exif(file_path: str) -> bool:
+    """Check if image has EXIF data typical of a real camera capture."""
+    try:
+        img = Image.open(file_path)
+        exif = img.getexif()
+        if not exif:
+            return False
+        # Check for common camera EXIF tags: Make, Model, DateTime, Software
+        camera_tags = {0x010F, 0x0110, 0x9003, 0x0131, 0x8298, 0x8825}
+        found = any(tag in exif for tag in camera_tags)
+        img.close()
+        return found
+    except Exception:
+        return False
 
 
 def _save_image_locally(image: UploadFile, upload_dir: str):
@@ -92,6 +109,13 @@ def upload_product(
         db.delete(product)
         db.commit()
         raise
+
+    if not _has_camera_exif(file_path):
+        if os.path.exists(file_path):
+            os.remove(file_path)
+        db.delete(product)
+        db.commit()
+        raise HTTPException(400, "Image must be taken with your camera. Gallery uploads and screenshots are not allowed.")
 
     image.file.seek(0)
     try:
