@@ -87,6 +87,9 @@ class FarmerProfileSchema(BaseModel):
 class ProductImageScanResult(BaseModel):
     disease_detected: bool
     disease_name: Optional[str] = None
+    treatment: Optional[str] = None
+    severity: Optional[str] = None
+    issue_type: Optional[str] = None
     status: str
     confidence: float = 0.0
 

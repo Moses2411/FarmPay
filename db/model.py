@@ -117,6 +117,9 @@ class ScanResult(Base):
     image_id = Column(UUID(as_uuid=True), ForeignKey("product_images.id"))
     disease_detected = Column(Boolean)
     disease_name = Column(String)
+    treatment = Column(String, nullable=True)
+    severity = Column(String, nullable=True)
+    issue_type = Column(String, nullable=True)
     status = Column(String)
     scanned_at = Column(DateTime(timezone=True), server_default=func.now())
 

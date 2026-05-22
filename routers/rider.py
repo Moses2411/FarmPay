@@ -68,24 +68,25 @@ def confirm_delivery(
                     FarmerProfile.user_id == product.farmer_id
                 ).first()
 
-                if farmer_profile and farmer_profile.account_number:
-                    try:
-                        bank_code = farmer_profile.settlement_bank_code or farmer_profile.bank_code or "058"
-                        account_number = farmer_profile.settlement_account_number or farmer_profile.account_number
-                        release_funds_to_farmer(
-                            farmer_account_number=account_number,
-                            farmer_bank_code=bank_code,
-                            farmer_name=farmer_profile.business_name or "Farmer",
-                            amount_naira=float(payment.amount),
-                            order_id=str(order.id)
-                        )
-                        payment.escrow_status = "released"
-                        payment.released_at = datetime.utcnow()
+                    if farmer_profile and farmer_profile.account_number:
+                        try:
+                            amount_naira = float(payment.amount) - float(order.delivery_fee or 0)
+                            bank_code = farmer_profile.settlement_bank_code or farmer_profile.bank_code or "058"
+                            account_number = farmer_profile.settlement_account_number or farmer_profile.account_number
+                            release_funds_to_farmer(
+                                farmer_account_number=account_number,
+                                farmer_bank_code=bank_code,
+                                farmer_name=farmer_profile.business_name or "Farmer",
+                                amount_naira=amount_naira,
+                                order_id=str(order.id)
+                            )
+                            payment.escrow_status = "released"
+                            payment.released_at = datetime.utcnow()
 
-                        farmer_profile.total_sales = float(farmer_profile.total_sales or 0) + float(payment.amount)
-                        farmer_profile.escrow_balance = max(
-                            float(farmer_profile.escrow_balance or 0) - float(payment.amount), 0
-                        )
+                            farmer_profile.total_sales = float(farmer_profile.total_sales or 0) + amount_naira
+                            farmer_profile.escrow_balance = max(
+                                float(farmer_profile.escrow_balance or 0) - float(payment.amount), 0
+                            )
                         payout_successful = True
                     except Exception as e:
                         payout_error = str(e)

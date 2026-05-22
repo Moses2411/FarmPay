@@ -5,6 +5,8 @@ import { Minus, Plus, ShieldCheck, Lock, X, Loader2 } from 'lucide-vue-next';
 import AddressPicker from './marketplace/AddressPicker.vue';
 import DeliveryFeeDisplay from './marketplace/DeliveryFeeDisplay.vue';
 
+const RATE_PER_KM = 250;
+
 const props = defineProps(['product', 'isOpen']);
 const emit = defineEmits(['close', 'payment-success']);
 
@@ -29,12 +31,22 @@ const productLocation = computed(() => {
 
 // Calculate totals
 const produceTotal = computed(() => (props.product?.price || 0) * quantity.value);
-const grandTotal = computed(() => {
-  const deliveryFee = selectedAddress.value?.deliveryFee || 2000;
-  return produceTotal.value + deliveryFee;
+
+const estimateDistanceKm = computed(() => {
+  if (!selectedAddress.value?.city) return null;
+  const locations = {
+    'Kaduna': 2, 'Zaria': 45, 'Sabon Gari': 50,
+    'Barnawa': 5, 'GRA': 3, 'Kafanchan': 85,
+  };
+  return locations[selectedAddress.value.city] || 10;
 });
 
-const deliveryFee = computed(() => selectedAddress.value?.deliveryFee || 2000);
+const deliveryFee = computed(() => {
+  if (!estimateDistanceKm.value) return 0;
+  return Math.round(estimateDistanceKm.value * RATE_PER_KM);
+});
+
+const grandTotal = computed(() => produceTotal.value + deliveryFee.value);
 
 const increment = () => quantity.value++;
 const decrement = () => { if (quantity.value > 1) quantity.value--; };

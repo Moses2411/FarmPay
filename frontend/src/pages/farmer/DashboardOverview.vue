@@ -7,7 +7,7 @@ import {
   PlusCircle, Package,
   Wallet, History, ShoppingBag,
   ShieldAlert, TrendingUp, CheckCircle2,
-  Clock, ChevronRight
+  Clock, ChevronRight, AlertTriangle
 } from 'lucide-vue-next';
 
 import AddProductModal from '../../components/farmer/AddProductModal.vue';
@@ -29,6 +29,7 @@ const stats = ref([
 ]);
 
 const recentOrders = ref([]);
+const productsWithIssues = ref([]);
 const isAddModalOpen = ref(false);
 
 const fetchFarmerData = async () => {
@@ -63,6 +64,10 @@ const fetchFarmerData = async () => {
     const trustRating = totalOrders === 0 ? 100 : Math.round((completedOrders / totalOrders) * 100);
     stats.value[3].value = `${trustRating}%`;
 
+    productsWithIssues.value = productsArray.filter(
+      p => p.images?.[0]?.scan_result?.disease_detected
+    );
+
   } catch (err) {
     console.warn("Farmer data fetch failed:", err);
   }
@@ -88,6 +93,29 @@ onMounted(fetchFarmerData);
       <router-link to="/complete-profile" class="bg-[#e6a817] text-black px-6 py-2.5 rounded-lg font-bold text-sm hover:bg-[#ffbc26] transition-all">
         Complete Now
       </router-link>
+    </div>
+
+    <!-- Disease Alerts -->
+    <div v-if="productsWithIssues.length > 0" class="bg-red-500/5 border border-red-500/20 p-6 rounded-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <AlertTriangle class="text-red-400" :size="20" />
+        <h3 class="font-bold text-red-400">Disease Alerts</h3>
+        <span class="text-[10px] text-red-400/60 font-bold">({{ productsWithIssues.length }} product{{ productsWithIssues.length > 1 ? 's' : '' }})</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div v-for="p in productsWithIssues" :key="p.id" class="bg-white/5 border border-white/10 rounded-xl p-4">
+          <div class="flex gap-3">
+            <img :src="p.images?.[0]?.image_url" class="w-14 h-14 rounded-lg object-cover shrink-0" />
+            <div class="min-w-0">
+              <p class="font-bold text-white text-sm truncate">{{ p.name }}</p>
+              <p class="text-xs text-red-400 mt-0.5">{{ p.images[0].scan_result.disease_name }}</p>
+              <p v-if="p.images[0].scan_result.treatment" class="text-[10px] text-white/40 mt-1 leading-relaxed line-clamp-2">
+                {{ p.images[0].scan_result.treatment }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

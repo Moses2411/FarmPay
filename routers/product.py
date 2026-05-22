@@ -118,6 +118,9 @@ def upload_product(
         image_id=product_image.id,
         disease_detected=not result["is_healthy"],
         disease_name=result["name"],
+        treatment=result.get("treatment"),
+        severity=result.get("severity"),
+        issue_type=result.get("issue_type"),
         status="scanned",
     )
     db.add(scan)

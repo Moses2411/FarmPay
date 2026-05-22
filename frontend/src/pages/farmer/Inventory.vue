@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue';
 import { getMyProducts, deleteProduct } from '@/api/api';
 import { 
   Package, Plus, Trash2, Loader2,
-  RefreshCw, Eye, AlertTriangle
+  RefreshCw, Eye, Edit, AlertTriangle
 } from 'lucide-vue-next';
 
 const products = ref([]);
@@ -100,12 +100,18 @@ onMounted(fetchProducts);
               :src="product.images?.[0]?.image_url || 'https://via.placeholder.com/300?text=Product'" 
               class="w-full h-full object-cover"
             />
-            <div class="absolute top-3 left-3">
+            <div class="absolute top-3 left-3 flex gap-2">
               <span 
                 class="px-2 py-1 rounded-lg text-[8px] font-bold uppercase"
                 :class="product.is_approved ? 'bg-[#5cb83a]/20 text-[#5cb83a]' : 'bg-amber-500/20 text-amber-500'"
               >
                 {{ product.is_approved ? 'Active' : 'Pending' }}
+              </span>
+              <span 
+                v-if="product?.images?.[0]?.scan_result?.disease_detected"
+                class="px-2 py-1 rounded-lg text-[8px] font-bold uppercase bg-red-500/20 text-red-400"
+              >
+                Issue
               </span>
             </div>
           </div>
@@ -118,9 +124,20 @@ onMounted(fetchProducts);
               <span class="text-white/40 text-xs font-normal">/ {{ product.unit_type }}</span>
             </p>
 
-            <div class="flex justify-between items-center text-xs text-white/40 mb-4">
+            <div class="flex justify-between items-center text-xs text-white/40 mb-2">
               <span>{{ product.available_quantity }} available</span>
-              <span>{{ product.scan_status === 'scanned' ? 'AI Verified' : 'Not Scanned' }}</span>
+              <span :class="product?.images?.[0]?.scan_result?.disease_detected ? 'text-red-400' : ''">
+                {{ product.scan_status === 'scanned' ? (product?.images?.[0]?.scan_result?.disease_detected ? 'Issue Detected' : 'AI Verified') : 'Not Scanned' }}
+              </span>
+            </div>
+
+            <div v-if="product?.images?.[0]?.scan_result?.disease_detected" class="mb-3 space-y-1">
+              <p class="text-xs text-red-400 font-medium">
+                {{ product.images[0].scan_result.disease_name }}
+              </p>
+              <p v-if="product.images[0].scan_result.treatment" class="text-[10px] text-white/50 leading-relaxed">
+                {{ product.images[0].scan_result.treatment }}
+              </p>
             </div>
 
             <!-- Actions -->

@@ -25,6 +25,8 @@ const diseaseInfo = computed(() => {
   if (scanResult?.disease_detected) {
     return {
       name: scanResult.disease_name || 'Unknown Issue',
+      treatment: scanResult.treatment || null,
+      severity: scanResult.severity || null,
       status: scanResult.status
     };
   }
@@ -133,6 +135,12 @@ const formatCurrency = (value) => {
         <p v-else class="text-xs text-red-400 mt-2">
           ⚠ Quality scan detected issues - buyer discretion advised
         </p>
+      </div>
+
+      <!-- Treatment Recommendation -->
+      <div v-if="diseaseInfo?.treatment" class="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl mb-6">
+        <p class="text-[10px] text-amber-400 uppercase mb-2">Treatment Recommendation</p>
+        <p class="text-sm text-white/80 leading-relaxed">{{ diseaseInfo.treatment }}</p>
       </div>
 
       <!-- Action Buttons -->

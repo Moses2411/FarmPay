@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { ShieldCheck, MapPin, ShoppingCart, Star, Eye } from 'lucide-vue-next';
 import { getProductReviews } from '@/api/api';
 import Reviews from './Reviews.vue';
@@ -26,6 +26,10 @@ const loadReviewCount = async () => {
   }
 };
 
+const scanResult = computed(() => props.product?.images?.[0]?.scan_result);
+const isUnhealthy = computed(() => scanResult.value?.disease_detected === true);
+const diseaseName = computed(() => scanResult.value?.disease_name || 'Health Issue');
+
 const openReviews = async () => {
   showReviews.value = true;
   await loadReviewCount();
@@ -38,10 +42,11 @@ const openReviews = async () => {
       <img :src="product?.images?.[0]?.image_url || 'https://via.placeholder.com/400?text=FarmPay+Produce'" @error="(e) => e.target.src = 'https://via.placeholder.com/400?text=FarmPay+Produce'"
            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
       
-      <div class="absolute top-4 left-4 bg-[#061209]/80 backdrop-blur-md border border-[#5cb83a]/30 px-3 py-1.5 rounded-full flex items-center gap-2">
-        <ShieldCheck class="text-[#5cb83a]" :size="14" />
-        <span class="text-[10px] font-bold text-white uppercase tracking-wider">
-          AI VERIFIED
+      <div class="absolute top-4 left-4 backdrop-blur-md border px-3 py-1.5 rounded-full flex items-center gap-2" :class="isUnhealthy ? 'bg-red-500/20 border-red-500/40' : 'bg-[#061209]/80 border-[#5cb83a]/30'">
+        <ShieldCheck v-if="!isUnhealthy" class="text-[#5cb83a]" :size="14" />
+        <svg v-else xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-red-400"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span class="text-[10px] font-bold uppercase tracking-wider" :class="isUnhealthy ? 'text-red-400' : 'text-white'">
+          {{ isUnhealthy ? diseaseName : 'AI VERIFIED' }}
         </span>
       </div>
 

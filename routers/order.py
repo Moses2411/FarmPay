@@ -98,8 +98,8 @@ def create_order(
         delivery_fee_naira = delivery_info["delivery_fee"]
         logger.info(f"Delivery fee: {delivery_fee_naira} NGN for {delivery_info['distance_km']} km")
     else:
-        delivery_fee_naira = 2500
-        logger.warning("Geocoding failed, using default delivery fee of 2500 NGN")
+        delivery_fee_naira = 250
+        logger.warning("Geocoding failed, using default delivery fee of 250 NGN (1km estimate)")
 
     final_amount_naira = total_amount_naira + delivery_fee_naira
     final_amount_kobo = int(round(final_amount_naira * 100))
@@ -198,7 +198,8 @@ def _release_escrow_to_farmer(order_id: UUID, db: Session) -> dict:
         raise HTTPException(400, "Farmer has no bank account configured")
     
     payment = db.query(Payment).filter(Payment.order_id == order.id).first()
-    amount_naira = float(payment.amount) if payment else (order.total_amount_kobo / 100)
+    total_paid = float(payment.amount) if payment else (order.total_amount_kobo / 100)
+    amount_naira = total_paid - float(order.delivery_fee or 0)
     
     # Update order status FIRST and commit so a payout failure can't roll it back
     order.escrow_status = "released"

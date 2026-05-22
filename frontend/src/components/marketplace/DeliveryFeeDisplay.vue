@@ -13,16 +13,15 @@ const props = defineProps({
   },
   baseDeliveryFee: {
     type: Number,
-    default: 2000 // Default base fee from backend
+    default: 2000
   }
 });
 
+const RATE_PER_KM = 250;
+
 const distanceKm = computed(() => {
-  // In production, this would come from backend calculation
-  // For demo, we show estimated distance
   if (!props.deliveryAddress) return null;
-  
-  // Mock distance based on different locations
+
   const locations = {
     'Kaduna': 2,
     'Zaria': 45,
@@ -31,26 +30,20 @@ const distanceKm = computed(() => {
     'GRA': 3,
     'Kafanchan': 85,
   };
-  
+
   const city = props.deliveryAddress.city || '';
-  return locations[city] || 10; // Default 10km
+  return locations[city] || 10;
 });
 
 const deliveryFee = computed(() => {
   if (!distanceKm.value) return null;
-  
-  if (distanceKm.value <= 2) {
-    return 1000; // Base fee for <= 2km
-  }
-  return Math.round(distanceKm.value * 1200); // N1200 per km
+  return Math.round(distanceKm.value * RATE_PER_KM);
 });
 
 const feeBreakdown = computed(() => {
   if (!deliveryFee.value) return null;
-  
   return {
-    baseFee: distanceKm.value <= 2 ? 1000 : 0,
-    distanceFee: distanceKm.value <= 2 ? 0 : deliveryFee.value - 1000,
+    distanceFee: deliveryFee.value,
     total: deliveryFee.value,
     distance: distanceKm.value
   };
@@ -100,12 +93,8 @@ const feeBreakdown = computed(() => {
 
       <!-- Fee Breakdown -->
       <div class="space-y-2 text-xs">
-        <div v-if="feeBreakdown.baseFee > 0" class="flex justify-between text-white/50">
-          <span>Base Fee (≤2km)</span>
-          <span>₦{{ feeBreakdown.baseFee.toLocaleString() }}</span>
-        </div>
-        <div v-if="feeBreakdown.distanceFee > 0" class="flex justify-between text-white/50">
-          <span>Distance Fee ({{ feeBreakdown.distance }}km × ₦1,200)</span>
+        <div class="flex justify-between text-white/50">
+          <span>Distance Fee ({{ feeBreakdown.distance }}km × ₦{{ RATE_PER_KM.toLocaleString() }})</span>
           <span>₦{{ feeBreakdown.distanceFee.toLocaleString() }}</span>
         </div>
       </div>
