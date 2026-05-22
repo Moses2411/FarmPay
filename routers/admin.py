@@ -203,7 +203,7 @@ def resolve_dispute(
                          - Otherwise → release to farmer
     Both actions update DB state and send notifications.
     """
-    from routers.payment import _release_escrow_to_farmer  # avoid circular import
+    from routers.order import _release_escrow_to_farmer
 
     if payload.action not in ("refund_buyer", "release_farmer", "auto"):
         raise HTTPException(400, "action must be 'refund_buyer', 'release_farmer', or 'auto'")
@@ -275,7 +275,6 @@ def resolve_dispute(
         }
 
     dispute.status = "rejected"
-    db.commit()
 
     try:
         release_result = _release_escrow_to_farmer(order_id=order.id, db=db)

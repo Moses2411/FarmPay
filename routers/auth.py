@@ -218,12 +218,12 @@ def get_farmer_payouts(
     completed_orders = db.query(Order).join(OrderItem).join(Product).filter(
         Product.farmer_id == current_user.id,
         Order.escrow_status == "released"
-    ).all()
+    ).distinct().all()
 
     pending_orders = db.query(Order).join(OrderItem).join(Product).filter(
         Product.farmer_id == current_user.id,
         Order.escrow_status == "held"
-    ).all()
+    ).distinct().all()
 
     transactions = []
     total_earnings = 0.0

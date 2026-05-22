@@ -197,7 +197,8 @@ def _release_escrow_to_farmer(order_id: UUID, db: Session) -> dict:
     if not farmer_profile.account_number:
         raise HTTPException(400, "Farmer has no bank account configured")
     
-    amount_naira = order.total_amount_kobo / 100
+    payment = db.query(Payment).filter(Payment.order_id == order.id).first()
+    amount_naira = float(payment.amount) if payment else (order.total_amount_kobo / 100)
     
     result = release_funds_to_farmer(
         farmer_account_number=farmer_profile.account_number,
@@ -210,8 +211,8 @@ def _release_escrow_to_farmer(order_id: UUID, db: Session) -> dict:
     # Update order and payment status
     order.escrow_status = "released"
     order.status = "completed"
+    order.confirmed_at = datetime.utcnow()
     
-    payment = db.query(Payment).filter(Payment.order_id == order.id).first()
     if payment:
         payment.escrow_status = "released"
         payment.released_at = datetime.utcnow()
