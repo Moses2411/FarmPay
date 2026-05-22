@@ -70,6 +70,10 @@ export const markOrderPickedUp = (orderId) => api.patch("/rider/order/" + orderI
 export const confirmDelivery = (orderId, otp) => api.post("/rider/confirm-delivery/" + orderId + "?otp=" + otp);
 export const toggleRiderStatus = (isAvailable) => api.post("/rider/status", { is_available: isAvailable });
 
+export const createDispute = (formData) => api.post("/disputes/create", formData, {
+  headers: { 'Content-Type': 'multipart/form-data' }
+});
+
 export const getFarmerPayouts = () => api.get("/auth/payouts");
 
 export default api;

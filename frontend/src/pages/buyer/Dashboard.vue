@@ -6,10 +6,11 @@ import api from '@/api/api';
 import {
   Package, ShieldCheck, Loader2, CheckCircle2,
   MapPin, Copy, Inbox, LayoutDashboard,
-  ShoppingBag, LogOut, RotateCw, Truck, Clock
+  ShoppingBag, LogOut, RotateCw, Truck, Clock, AlertTriangle
 } from 'lucide-vue-next';
 import LiveMap from '@/components/logistics/LiveMap.vue';
 import DeliveryTimeline from '@/components/logistics/DeliveryTimeline.vue';
+import DisputeModal from '@/components/DisputeModal.vue';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -18,6 +19,8 @@ const isLoading = ref(true);
 
 const isTrackingModalOpen = ref(false);
 const trackingOrder = ref(null);
+const isDisputeModalOpen = ref(false);
+const disputeOrder = ref(null);
 
 const user = ref({
   name: auth.user?.fullName?.split(' ')[0] || 'User',
@@ -40,6 +43,11 @@ const fetchOrders = async () => {
 const openTrackingModal = (order) => {
   trackingOrder.value = order;
   isTrackingModalOpen.value = true;
+};
+
+const openDisputeModal = (order) => {
+  disputeOrder.value = order;
+  isDisputeModalOpen.value = true;
 };
 
 const handleLogout = () => {
@@ -248,6 +256,15 @@ const getStatusColor = (order) => {
                 Track Delivery
               </button>
 
+              <button
+                v-if="order.delivery_status === 'in_transit' || order.delivery_status === 'transit' || order.delivery_status === 'delivered' || order.delivery_status === 'assigned'"
+                @click="openDisputeModal(order)"
+                class="bg-red-500/10 text-red-400 border border-red-500/20 px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-red-500/20 transition-all"
+              >
+                <AlertTriangle :size="14" />
+                Report Issue
+              </button>
+
               <div v-if="order.otp_code && order.status !== 'completed' && order.delivery_status !== 'disputed'"
                    class="bg-black/40 border border-[#5cb83a]/20 px-5 py-2.5 rounded-xl">
                 <span class="text-[8px] uppercase tracking-widest text-[#5cb83a] font-bold block mb-1">Release Code</span>
@@ -290,6 +307,14 @@ const getStatusColor = (order) => {
         </div>
       </div>
     </div>
+
+    <!-- Dispute Modal -->
+    <DisputeModal
+      :is-open="isDisputeModalOpen"
+      :order="disputeOrder"
+      @close="isDisputeModalOpen = false"
+      @refresh="fetchOrders"
+    />
   </div>
 </template>
 
