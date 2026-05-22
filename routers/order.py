@@ -200,33 +200,43 @@ def _release_escrow_to_farmer(order_id: UUID, db: Session) -> dict:
     payment = db.query(Payment).filter(Payment.order_id == order.id).first()
     amount_naira = float(payment.amount) if payment else (order.total_amount_kobo / 100)
     
-    result = release_funds_to_farmer(
-        farmer_account_number=farmer_profile.account_number,
-        farmer_bank_code=farmer_profile.bank_code or "058",
-        farmer_name=farmer_profile.business_name or "Farmer",
-        amount_naira=amount_naira,
-        order_id=str(order.id),
-    )
-    
-    # Update order and payment status
+    # Update order status FIRST and commit so a payout failure can't roll it back
     order.escrow_status = "released"
     order.status = "completed"
     order.confirmed_at = datetime.utcnow()
-    
-    if payment:
-        payment.escrow_status = "released"
-        payment.released_at = datetime.utcnow()
-    
-    farmer_profile.total_sales = float(farmer_profile.total_sales or 0) + amount_naira
-    farmer_profile.escrow_balance = max(
-        float(farmer_profile.escrow_balance or 0) - amount_naira, 0
-    )
     db.commit()
     
+    payout_successful = False
+    transaction_reference = None
+    
+    try:
+        result = release_funds_to_farmer(
+            farmer_account_number=farmer_profile.account_number,
+            farmer_bank_code=farmer_profile.bank_code or "058",
+            farmer_name=farmer_profile.business_name or "Farmer",
+            amount_naira=amount_naira,
+            order_id=str(order.id),
+        )
+        transaction_reference = result.get("transaction_reference")
+        
+        if payment:
+            payment.escrow_status = "released"
+            payment.released_at = datetime.utcnow()
+        
+        farmer_profile.total_sales = float(farmer_profile.total_sales or 0) + amount_naira
+        farmer_profile.escrow_balance = max(
+            float(farmer_profile.escrow_balance or 0) - amount_naira, 0
+        )
+        db.commit()
+        payout_successful = True
+    except Exception as e:
+        logger.error(f"Payout failed for order {order.id}: {e}")
+    
     return {
-        "success": True,
+        "success": payout_successful,
         "amount_released": amount_naira,
-        "transaction_reference": result.get("transaction_reference"),
+        "transaction_reference": transaction_reference,
+        "payout_status": "success" if payout_successful else "failed",
     }
 
 

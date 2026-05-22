@@ -276,18 +276,18 @@ def resolve_dispute(
 
     dispute.status = "rejected"
 
-    try:
-        release_result = _release_escrow_to_farmer(order_id=order.id, db=db)
-        return {
-            "message": "Dispute rejected. Payment released to farmer.",
-            "order_id": str(order.id),
-            "payout": release_result,
-            "decision": "auto" if payload.action == "auto" else "manual",
-            "reason": "No new issues detected compared to original scan" if payload.action == "auto" else None,
-        }
-    except Exception as e:
-        logger.error(f"[ADMIN] Payout failed during dispute resolution: {e}")
-        raise HTTPException(500, f"Dispute resolved but payout failed: {str(e)}")
+    release_result = _release_escrow_to_farmer(order_id=order.id, db=db)
+    payout_success = release_result.get("payout_status") == "success"
+
+    return {
+        "message": "Dispute rejected. Order completed."
+                    if not payout_success
+                    else "Dispute rejected. Payment released to farmer.",
+        "order_id": str(order.id),
+        "payout": release_result,
+        "decision": "auto" if payload.action == "auto" else "manual",
+        "reason": "No new issues detected compared to original scan" if payload.action == "auto" else None,
+    }
 
 
 # ── User management ───────────────────────────────────────────────────────────

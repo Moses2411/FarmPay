@@ -1,7 +1,10 @@
+import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime
 from uuid import UUID
+
+logger = logging.getLogger(__name__)
 
 from db.database import get_db
 from db.model import FarmerProfile, Order, OrderItem, Payment, Product, User
@@ -48,6 +51,12 @@ def confirm_delivery(
     order.status = "completed"
     order.escrow_status = "released"
 
+    # Commit delivery confirmation first so a payout failure can't roll it back
+    db.commit()
+
+    payout_successful = False
+    payout_error = None
+
     payment = db.query(Payment).filter(Payment.order_id == order.id).first()
 
     if payment and payment.escrow_status == "held":
@@ -77,20 +86,28 @@ def confirm_delivery(
                         farmer_profile.escrow_balance = max(
                             float(farmer_profile.escrow_balance or 0) - float(payment.amount), 0
                         )
+                        payout_successful = True
                     except Exception as e:
-                        raise HTTPException(status_code=500, detail=f"Payout failed: {str(e)}")
+                        payout_error = str(e)
+                        logger.error(f"Payout failed for order {order.id}: {payout_error}")
 
-    db.commit()
+                if payout_successful:
+                    db.commit()
 
     current_user.is_available = True
     db.commit()
 
-    return {
+    response = {
         "message": "Delivery confirmed successfully",
         "order_id": str(order.id),
         "delivery_status": order.delivery_status,
-        "escrow_status": payment.escrow_status if payment else None
+        "payout_status": "success" if payout_successful else ("failed" if payout_error else "skipped"),
     }
+
+    if payout_error:
+        response["payout_error"] = payout_error
+
+    return response
 
 
 @router.get("/rider/orders")
