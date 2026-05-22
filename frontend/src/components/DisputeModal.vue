@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onBeforeUnmount } from 'vue';
+import { ref, nextTick, onBeforeUnmount } from 'vue';
 import { createDispute } from '@/api/api';
 import { X, Camera, Loader2, ScanEye, AlertTriangle, CheckCircle, RotateCcw, AlertCircle } from 'lucide-vue-next';
 
@@ -27,17 +27,19 @@ const reason = ref('');
 
 const startCamera = async () => {
   cameraError.value = '';
+  cameraActive.value = true;
   try {
     videoStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: false,
     });
+    await nextTick();
     if (videoRef.value) {
       videoRef.value.srcObject = videoStream;
-      cameraActive.value = true;
     }
   } catch (err) {
     cameraError.value = 'Camera access denied. Please allow camera permissions and try again.';
+    cameraActive.value = false;
   }
 };
 
