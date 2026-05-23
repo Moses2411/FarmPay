@@ -136,7 +136,7 @@ const formatTime = (timestamp) => {
 
     <!-- Issue Reporting -->
     <div class="mt-6 pt-4 border-t border-white/5">
-      <button class="flex items-center gap-2 text-xs text-red-400 hover:text-red-300 transition-colors">
+      <button @click="$emit('report-issue')" class="flex items-center gap-2 text-xs text-red-400 hover:text-red-300 transition-colors">
         <AlertTriangle :size="14" />
         <span>Report an issue with this delivery</span>
       </button>

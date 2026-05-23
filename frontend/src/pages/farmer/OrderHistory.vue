@@ -9,6 +9,11 @@ import {
 
 const isLoading = ref(true);
 const orders = ref([]);
+const expandedOrderId = ref(null);
+
+const toggleExpand = (orderId) => {
+  expandedOrderId.value = expandedOrderId.value === orderId ? null : orderId;
+};
 
 const fetchOrders = async () => {
   isLoading.value = true;
@@ -154,10 +159,31 @@ onMounted(fetchOrders);
               <p class="text-[10px] text-white/40 uppercase">Total Amount</p>
               <p class="text-xl font-serif text-[#5cb83a]">{{ formatCurrency(order.total_amount) }}</p>
             </div>
-            <button class="px-4 py-2 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-bold uppercase flex items-center gap-2">
-              View Details
-              <ChevronRight :size="14" />
+            <button @click="toggleExpand(order.order_id)" class="px-4 py-2 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-bold uppercase flex items-center gap-2 transition-all">
+              <template v-if="expandedOrderId === order.order_id">Hide Details</template>
+              <template v-else>View Details</template>
+              <ChevronRight :size="14" :class="expandedOrderId === order.order_id ? 'rotate-90' : ''" class="transition-transform" />
             </button>
+          </div>
+
+          <!-- Expanded Details -->
+          <div v-if="expandedOrderId === order.order_id" class="border-t border-white/5 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <p class="text-[10px] text-white/40 uppercase mb-2">Order ID</p>
+              <p class="text-sm font-mono">{{ order.order_id }}</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-white/40 uppercase mb-2">Delivery Fee</p>
+              <p class="text-sm">{{ formatCurrency(order.delivery_fee) }}</p>
+            </div>
+            <div v-if="order.created_at">
+              <p class="text-[10px] text-white/40 uppercase mb-2">Order Date</p>
+              <p class="text-sm">{{ formatDate(order.created_at) }}</p>
+            </div>
+            <div v-if="order.updated_at">
+              <p class="text-[10px] text-white/40 uppercase mb-2">Last Updated</p>
+              <p class="text-sm">{{ formatDate(order.updated_at) }}</p>
+            </div>
           </div>
         </div>
       </div>

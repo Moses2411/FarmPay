@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { ShieldCheck, MapPin, ShoppingCart, Star, Eye } from 'lucide-vue-next';
 import { getProductReviews } from '@/api/api';
 import Reviews from './Reviews.vue';
+import ProductDetailModal from './ProductDetailModal.vue';
 
 const props = defineProps({
   product: {
@@ -33,6 +34,15 @@ const diseaseName = computed(() => scanResult.value?.disease_name || 'Health Iss
 const openReviews = async () => {
   showReviews.value = true;
   await loadReviewCount();
+};
+
+const handleCloseDetail = () => {
+  showDetail.value = false;
+};
+
+const handleBuyFromDetail = (product) => {
+  showDetail.value = false;
+  emit('open-modal', product);
 };
 </script>
 
@@ -118,5 +128,13 @@ const openReviews = async () => {
         <Reviews :productId="product.id" @close="showReviews = false" />
       </div>
     </div>
+
+    <!-- Product Detail Modal -->
+    <ProductDetailModal 
+      :product="product" 
+      :is-open="showDetail" 
+      @close="handleCloseDetail"
+      @buy="handleBuyFromDetail"
+    />
   </div>
 </template>

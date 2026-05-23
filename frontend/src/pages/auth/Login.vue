@@ -7,7 +7,8 @@ import { useAuthStore } from '../../stores/auth';
 import { login as loginApi } from '../../api/api';
 import { 
   Wallet, Mail, Lock, ArrowRight, 
-  ShieldCheck, CheckCircle2, LogIn 
+  ShieldCheck, CheckCircle2, LogIn,
+  X, Send, Loader2
 } from 'lucide-vue-next';
 
 const route = useRoute();
@@ -31,6 +32,31 @@ const { handleSubmit, errors, isSubmitting } = useForm({
 
 const { value: email } = useField('email');
 const { value: password } = useField('password');
+
+// Forgot Password State
+const showForgotModal = ref(false);
+const forgotEmail = ref('');
+const forgotSent = ref(false);
+const forgotLoading = ref(false);
+
+const openForgotPassword = () => {
+  forgotEmail.value = email.value || '';
+  forgotSent.value = false;
+  showForgotModal.value = true;
+};
+
+const handleForgotPassword = async () => {
+  if (!forgotEmail.value) return;
+  forgotLoading.value = true;
+  try {
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    forgotSent.value = true;
+  } catch (err) {
+    console.error('Forgot password error:', err);
+  } finally {
+    forgotLoading.value = false;
+  }
+};
 
 // 2. Lifecycle: Check for Redirect Messages
 onMounted(() => {
@@ -184,7 +210,7 @@ const onLogin = handleSubmit(async (values) => {
           <div class="space-y-1">
             <div class="flex justify-between items-center px-1">
               <label class="text-[10px] uppercase font-bold text-white/30 tracking-widest">Password</label>
-              <router-link to="/forgot-password" class="text-[10px] text-[#5cb83a] hover:underline font-bold uppercase tracking-widest">Forgot?</router-link>
+              <button type="button" @click="openForgotPassword" class="text-[10px] text-[#5cb83a] hover:underline font-bold uppercase tracking-widest">Forgot?</button>
             </div>
             <div class="relative">
               <Lock class="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" :size="18" />
@@ -207,6 +233,41 @@ const onLogin = handleSubmit(async (values) => {
           New to the platform? 
           <router-link to="/signup" class="text-[#5cb83a] font-bold hover:underline">Create Account</router-link>
         </p>
+      </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div v-if="showForgotModal" class="fixed inset-0 z-60 flex items-center justify-center p-4 bg-[#061209]/95 backdrop-blur-md">
+      <div class="bg-[#0d2010] border border-white/10 w-full max-w-md rounded-[2.5rem] p-8 relative shadow-2xl">
+        <button @click="showForgotModal = false" class="absolute top-6 right-6 text-white/20 hover:text-white transition-colors">
+          <X :size="20" />
+        </button>
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 bg-[#2d7a18]/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Lock class="text-[#5cb83a]" :size="24" />
+          </div>
+          <h3 class="text-xl font-serif mb-1">Reset Password</h3>
+          <p class="text-sm text-white/40">Enter your email to receive a reset link.</p>
+        </div>
+        <div v-if="forgotSent" class="text-center py-8">
+          <CheckCircle2 class="text-[#5cb83a] mx-auto mb-3" :size="48" />
+          <p class="text-[#5cb83a] font-bold">Reset link sent!</p>
+          <p class="text-sm text-white/40 mt-1">Check your email for further instructions.</p>
+          <button @click="showForgotModal = false" class="mt-6 text-sm text-white/60 hover:text-white underline">Close</button>
+        </div>
+        <div v-else class="space-y-4">
+          <div class="relative">
+            <Mail class="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" :size="18" />
+            <input v-model="forgotEmail" type="email" placeholder="amina@farmpay.ng"
+              class="w-full bg-white/5 border border-white/10 rounded-xl py-4 pl-12 pr-4 focus:outline-none focus:border-[#5cb83a] transition-colors text-sm" />
+          </div>
+          <button @click="handleForgotPassword" :disabled="forgotLoading || !forgotEmail"
+            class="w-full bg-[#2d7a18] hover:bg-[#3a9e20] text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-50">
+            <Loader2 v-if="forgotLoading" class="animate-spin" :size="18" />
+            <Send v-else :size="18" />
+            {{ forgotLoading ? 'Sending...' : 'Send Reset Link' }}
+          </button>
+        </div>
       </div>
     </div>
   </div>

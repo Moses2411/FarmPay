@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import api from '@/api/api';
 import ProductCard from '@/components/marketplace/ProductCard.vue';
 import PaymentModal from '@/components/PaymentModal.vue';
@@ -9,6 +9,18 @@ const products = ref([]);
 const loading = ref(true);
 const isModalOpen = ref(false);
 const selectedProduct = ref(null);
+const searchQuery = ref('');
+
+const filteredProducts = computed(() => {
+  if (!searchQuery.value.trim()) return products.value;
+  const q = searchQuery.value.toLowerCase();
+  return products.value.filter(p =>
+    p.name?.toLowerCase().includes(q) ||
+    p.location?.toLowerCase().includes(q) ||
+    p.farmer_name?.toLowerCase().includes(q) ||
+    p.farmer?.user?.full_name?.toLowerCase().includes(q)
+  );
+});
 
 // 1. Fetch live products from backend
 const fetchProducts = async () => {
@@ -95,6 +107,7 @@ onMounted(fetchProducts);
           <div class="relative group">
             <Search class="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-[#5cb83a] transition-colors" :size="18" />
             <input 
+              v-model="searchQuery"
               type="text" 
               placeholder="Search produce..." 
               class="bg-white/5 border border-white/10 rounded-xl py-4 pl-12 pr-4 focus:border-[#5cb83a] focus:bg-white/8 outline-none w-full md:w-80 transition-all text-sm" 
@@ -108,20 +121,27 @@ onMounted(fetchProducts);
         <p class="animate-pulse text-white/40 uppercase tracking-widest text-[10px] font-bold">Scanning the harvest...</p>
       </div>
 
-      <div v-else-if="products.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 lg:gap-8">
+      <div v-else-if="filteredProducts.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 lg:gap-8">
         <ProductCard 
-          v-for="p in products" 
+          v-for="p in filteredProducts" 
           :key="p.id" 
           :product="p" 
           @open-modal="openPaymentModal"
         />
       </div>
 
-      <div v-else class="text-center py-32 border border-dashed border-white/10 rounded-[3rem] bg-white/2">
+      <div v-else-if="products.length === 0" class="text-center py-32 border border-dashed border-white/10 rounded-[3rem] bg-white/2">
         <Package class="mx-auto mb-4 text-white/10" :size="48" />
         <p class="text-white/20 italic">No produce listed in your area yet.</p>
         <button @click="fetchProducts" class="mt-4 text-[#5cb83a] text-xs font-bold uppercase tracking-widest hover:underline">
           Retry Fetch
+        </button>
+      </div>
+      <div v-else class="text-center py-32 border border-dashed border-white/10 rounded-[3rem] bg-white/2">
+        <Search class="mx-auto mb-4 text-white/10" :size="48" />
+        <p class="text-white/20 italic">No products match your search.</p>
+        <button @click="searchQuery = ''" class="mt-4 text-[#5cb83a] text-xs font-bold uppercase tracking-widest hover:underline">
+          Clear Search
         </button>
       </div>
 
