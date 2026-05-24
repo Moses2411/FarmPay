@@ -72,6 +72,7 @@ supabase-auth==2.28.3
 supabase-functions==2.28.3
 sympy==1.14.0
 tenacity==9.1.4
+transformers>=5.0.0
 torch==2.11.0
 torchvision==0.26.0
 typing_extensions==4.15.0
