@@ -82,7 +82,6 @@ def confirm_delivery(
                         )
                         payment.escrow_status = "released"
                         payment.released_at = datetime.utcnow()
-
                         farmer_profile.total_sales = float(farmer_profile.total_sales or 0) + amount_naira
                         farmer_profile.escrow_balance = max(
                             float(farmer_profile.escrow_balance or 0) - float(payment.amount), 0
